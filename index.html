@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StillMind — A Quiet Space for Overthinkers</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #F7F6F2;
+      --card-white: #FFFFFF;
+      --sage-soft: #E3EDE8;
+      --sage-mid: #7FA393;
+      --sage-deep: #4A6B5D;
+      --lavender-soft: #ECE9F4;
+      --peach-soft: #F7ECE6;
+      --slate-ink: #2E3532;
+      --slate-muted: #6C7671;
+      --border-soft: #E6E4DD;
+    }
+
+    body[data-theme="lavender"] {
+      --bg-cream: #F5F4F8;
+      --sage-soft: #EAE6F3;
+      --sage-mid: #8D82A8;
+      --sage-deep: #5B5275;
+    }
+
+    body[data-theme="dusk"] {
+      --bg-cream: #FBF7F4;
+      --sage-soft: #F4E6DE;
+      --sage-mid: #B88B7D;
+      --sage-deep: #7D5448;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--slate-ink);
+      margin: 0;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .soft-card {
+      background: var(--card-white);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      box-shadow: 0 8px 30px rgba(46, 53, 50, 0.04);
+    }
+
+    .mood-btn {
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .mood-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(74, 107, 93, 0.08);
+    }
+
+    .mood-btn.selected {
+      background-color: var(--sage-soft);
+      border-color: var(--sage-mid);
+      box-shadow: 0 4px 14px rgba(74, 107, 93, 0.12);
+    }
+
+    .step-pill {
+      transition: all 0.25s ease;
+    }
+
+    .step-pill.active {
+      background-color: var(--sage-deep);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(74, 107, 93, 0.2);
+    }
+
+    .vent-item {
+      transition: opacity 0.45s ease, transform 0.45s ease, background-color 0.3s ease;
+    }
+
+    .vent-item.crossed {
+      background-color: #F3F2EE;
+    }
+
+    .vent-item.crossed .vent-text {
+      text-decoration: line-through;
+      text-decoration-thickness: 2.5px;
+      text-decoration-color: #B87D70;
+      color: var(--slate-muted);
+      opacity: 0.65;
+    }
+
+    .vent-item.dissolving {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.95);
+    }
+
+    #scribble-canvas {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #FCFBF8;
+      border-radius: 18px;
+      border: 1.5px dashed #D6D3C9;
+    }
+
+    .breath-orb {
+      transition: transform 1s ease-in-out, background-color 1s ease-in-out, box-shadow 1s ease-in-out;
+      will-change: transform;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.35s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <!-- Top Header -->
+  <header class="w-full max-w-3xl mx-auto px-5 pt-6 pb-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#E3EDE8] to-[#ECE9F4] border border-[#DCE5DF] flex items-center justify-center text-[#4A6B5D] shadow-sm" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4c2.2 3.2 3 6.2 0 10-3-3.8-2.2-6.8 0-10z" fill="currentColor" fill-opacity="0.16" />
+          <path d="M5.5 10.5c2.8.5 4.8 2.1 6.5 4.5-3.2.5-5.6-.7-6.5-4.5z" fill="currentColor" fill-opacity="0.12" />
+          <path d="M18.5 10.5c-2.8.5-4.8 2.1-6.5 4.5 3.2.5 5.6-.7 6.5-4.5z" fill="currentColor" fill-opacity="0.12" />
+          <path d="M4 18.5c2.5-1 5.2-1 8 0 2.8-1 5.5-1 8 0" />
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-1.5">
+          <h1 class="text-lg font-semibold tracking-tight text-[#2E3532] leading-tight">StillMind</h1>
+          <span id="pro-active-badge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#ECE9F4] text-[#5B5275]">PRO</span>
+        </div>
+        <p class="text-xs text-[#6C7671]">A quiet place to pause</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="open-pro-btn" type="button" class="text-xs font-medium text-[#5B5275] hover:bg-[#ECE9F4] px-3 py-1.5 rounded-full border border-[#DFDAEC] bg-[#ECE9F4]/60 transition whitespace-nowrap">
+        ✨ Pro
+      </button>
+      <button id="reset-session-btn" type="button" class="text-xs font-medium text-[#6C7671] hover:text-[#2E3532] px-3 py-1.5 rounded-full border border-[#E6E4DD] bg-white/70 transition whitespace-nowrap">
+        Start Fresh
+      </button>
+    </div>
+  </header>
+
+  <!-- Step Navigation -->
+  <nav class="w-full max-w-3xl mx-auto px-5 py-2" aria-label="App sections">
+    <div class="flex items-center justify-between gap-2 bg-white/80 p-1.5 rounded-full border border-[#E6E4DD]">
+      <button type="button" data-step="checkin" class="step-pill active flex-1 py-2 px-3 rounded-full text-xs sm:text-sm font-medium text-[#6C7671] text-center whitespace-nowrap">
+        1. Check-In
+      </button>
+      <button type="button" data-step="vent" class="step-pill flex-1 py-2 px-3 rounded-full text-xs sm:text-sm font-medium text-[#6C7671] text-center whitespace-nowrap">
+        2. Let It Out
+      </button>
+      <button type="button" data-step="calm" class="step-pill flex-1 py-2 px-3 rounded-full text-xs sm:text-sm font-medium text-[#6C7671] text-center whitespace-nowrap">
+        3. Find Calm
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="w-full max-w-3xl mx-auto px-5 py-4 flex-1 flex flex-col">
+
+    <!-- STEP 1: MOOD CHECK-IN -->
+    <section id="section-checkin" class="soft-card p-6 sm:p-8 fade-in">
+      <div class="text-center max-w-md mx-auto mb-6">
+        <span class="inline-block text-xs font-medium px-3 py-1 rounded-full bg-[#E3EDE8] text-[#4A6B5D] mb-3">Step 1 of 3</span>
+        <h2 class="text-2xl font-medium text-[#2E3532] tracking-tight">How is your mind feeling right now?</h2>
+        <p class="text-sm text-[#6C7671] mt-2">No pressure to fix anything yet. Just pick what feels closest.</p>
+      </div>
+
+      <div id="mood-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+        <!-- Mood buttons rendered by JS -->
+      </div>
+
+      <div id="mood-feedback-box" class="hidden rounded-2xl bg-[#F7F6F2] border border-[#E6E4DD] p-4 mb-5 fade-in">
+        <p id="mood-feedback-text" class="text-sm text-[#2E3532] leading-relaxed"></p>
+      </div>
+
+      <div class="mb-5">
+        <label for="mood-note" class="block text-xs font-medium text-[#6C7671] mb-1.5">Anything weighing on you? (optional)</label>
+        <textarea id="mood-note" rows="2" placeholder="Just a few words, for your eyes only..." class="w-full rounded-2xl border border-[#E6E4DD] bg-[#FCFBF8] px-4 py-3 text-sm text-[#2E3532] placeholder-[#9CA39F] focus:outline-none focus:border-[#7FA393] resize-none"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button id="save-mood-btn" type="button" class="px-5 py-2.5 rounded-full bg-[#E3EDE8] hover:bg-[#D5E4DC] text-[#355246] text-sm font-medium transition">
+          Save Check-In
+        </button>
+        <button type="button" data-next="vent" class="px-6 py-2.5 rounded-full bg-[#4A6B5D] hover:bg-[#3D594D] text-white text-sm font-medium transition flex items-center gap-1.5 ml-auto">
+          <span>Continue to Vent</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <!-- Recent Check-ins -->
+      <div id="mood-history-wrap" class="mt-7 pt-5 border-t border-[#E6E4DD] hidden">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[#6C7671]">Recent Check-Ins</h3>
+          <div class="flex items-center gap-3">
+            <button id="export-moods-btn" type="button" class="text-xs font-medium text-[#5B5275] hover:underline transition">Export CSV (Pro)</button>
+            <button id="clear-history-btn" type="button" class="text-xs text-[#9CA39F] hover:text-[#6C7671] transition">Clear</button>
+          </div>
+        </div>
+        <div id="mood-history-list" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- STEP 2: VENTING & SCRIBBLING -->
+    <section id="section-vent" class="soft-card p-6 sm:p-8 hidden fade-in">
+      <div class="text-center max-w-md mx-auto mb-6">
+        <span class="inline-block text-xs font-medium px-3 py-1 rounded-full bg-[#F7ECE6] text-[#8E584B] mb-3">Step 2 of 3</span>
+        <h2 class="text-2xl font-medium text-[#2E3532] tracking-tight">Get it out of your head</h2>
+        <p class="text-sm text-[#6C7671] mt-2">Write a name or thought that's bothering you and cross it out, or scribble freely below.</p>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="flex justify-center gap-2 mb-6">
+        <button id="mode-names-btn" type="button" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#2E3532] text-white transition">
+          Write &amp; Cross Out
+        </button>
+        <button id="mode-scribble-btn" type="button" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#F2F0EA] text-[#6C7671] hover:text-[#2E3532] transition">
+          Freehand Scribble Pad
+        </button>
+      </div>
+
+      <!-- Sub-mode A: Write & Cross Out -->
+      <div id="vent-names-panel">
+        <form id="vent-form" class="flex gap-2 mb-4">
+          <input id="vent-input" type="text" maxlength="80" placeholder="Type a name, worry, or frustration..." class="flex-1 rounded-full border border-[#E6E4DD] bg-[#FCFBF8] px-4 py-2.5 text-sm text-[#2E3532] placeholder-[#9CA39F] focus:outline-none focus:border-[#7FA393]" />
+          <button type="submit" class="px-5 py-2.5 rounded-full bg-[#4A6B5D] hover:bg-[#3D594D] text-white text-sm font-medium transition whitespace-nowrap">
+            Add
+          </button>
+        </form>
+
+        <div id="vent-list" class="space-y-2.5 min-h-[120px] mb-4">
+          <!-- Vent items rendered by JS -->
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-[#6C7671] pt-2">
+          <span>Tap an item to cross it out, or release it completely.</span>
+          <button id="release-all-btn" type="button" class="text-[#8E584B] hover:underline font-medium hidden">
+            Release All
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-mode B: Scribble Canvas -->
+      <div id="vent-scribble-panel" class="hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-[#6C7671]">Ink:</span>
+            <button type="button" data-color="#4A4E4D" class="ink-dot w-6 h-6 rounded-full bg-[#4A4E4D] ring-2 ring-offset-2 ring-[#4A6B5D]" aria-label="Charcoal ink"></button>
+            <button type="button" data-color="#B87D70" class="ink-dot w-6 h-6 rounded-full bg-[#B87D70]" aria-label="Terracotta ink"></button>
+            <button type="button" data-color="#7FA393" class="ink-dot w-6 h-6 rounded-full bg-[#7FA393]" aria-label="Sage ink"></button>
+            <button type="button" data-color="#8D82A8" class="ink-dot w-6 h-6 rounded-full bg-[#8D82A8]" aria-label="Lavender ink"></button>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="stroke-size" class="text-xs text-[#6C7671]">Size</label>
+            <input id="stroke-size" type="range" min="2" max="18" value="6" class="w-20 accent-[#4A6B5D]" />
+            <button id="clear-canvas-btn" type="button" class="px-3.5 py-1.5 rounded-full bg-[#F7ECE6] hover:bg-[#EFE0D7] text-[#8E584B] text-xs font-medium transition">
+              Wipe Clean
+            </button>
+          </div>
+        </div>
+        <div class="w-full h-64 relative">
+          <canvas id="scribble-canvas" class="w-full h-full block"></canvas>
+          <div id="canvas-hint" class="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-[#9CA39F]">
+            Scribble out whatever is on your mind...
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mt-7 pt-4 border-t border-[#E6E4DD]">
+        <button type="button" data-next="checkin" class="px-4 py-2 rounded-full text-sm text-[#6C7671] hover:text-[#2E3532] transition">
+          ← Back
+        </button>
+        <button type="button" data-next="calm" class="px-6 py-2.5 rounded-full bg-[#4A6B5D] hover:bg-[#3D594D] text-white text-sm font-medium transition flex items-center gap-1.5">
+          <span>Move to Calm</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 3: RELAXATION & POSITIVE QUOTES -->
+    <section id="section-calm" class="soft-card p-6 sm:p-8 hidden fade-in">
+      <div class="text-center max-w-md mx-auto mb-6">
+        <span class="inline-block text-xs font-medium px-3 py-1 rounded-full bg-[#ECE9F4] text-[#5B5275] mb-3">Step 3 of 3</span>
+        <h2 class="text-2xl font-medium text-[#2E3532] tracking-tight">Slow down &amp; breathe</h2>
+        <p class="text-sm text-[#6C7671] mt-2">Follow the gentle circle for a few breaths, then take a grounding thought with you.</p>
+      </div>
+
+      <!-- Breathing Exercise -->
+      <div class="rounded-3xl bg-[#F7F6F2] border border-[#E6E4DD] p-6 mb-6 flex flex-col items-center">
+        <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
+          <button type="button" data-pattern="4-4-6" class="pattern-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#4A6B5D] text-white transition">
+            Calming (4-4-6)
+          </button>
+          <button type="button" data-pattern="4-4-4-4" class="pattern-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-[#6C7671] border border-[#E6E4DD] transition">
+            Box Breath (4-4-4-4)
+          </button>
+          <button type="button" data-pattern="4-7-8" class="pattern-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-[#5B5275] border border-[#DFDAEC] transition">
+            Sleep (4-7-8) ✨
+          </button>
+          <button id="sound-toggle-btn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-[#6C7671] border border-[#E6E4DD] transition">
+            Sound: Off
+          </button>
+          <button id="ocean-toggle-btn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-[#5B5275] border border-[#DFDAEC] transition">
+            Ocean: Off ✨
+          </button>
+        </div>
+
+        <div class="relative w-48 h-48 flex items-center justify-center mb-6">
+          <div id="breath-halo" class="absolute w-44 h-44 rounded-full bg-[#E3EDE8]/60 transition-transform duration-1000"></div>
+          <div id="breath-orb" class="breath-orb w-28 h-28 rounded-full bg-[#7FA393] flex flex-col items-center justify-center text-white shadow-lg">
+            <span id="breath-phase" class="text-sm font-medium tracking-wide">Ready</span>
+            <span id="breath-timer" class="text-xs opacity-90 mt-0.5">Tap Start</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button id="breath-toggle-btn" type="button" class="px-6 py-2.5 rounded-full bg-[#4A6B5D] hover:bg-[#3D594D] text-white text-sm font-medium transition">
+            Start Breathing
+          </button>
+          <span id="breath-cycles" class="text-xs text-[#6C7671]">0 cycles</span>
+        </div>
+      </div>
+
+      <!-- Relaxing Music & Sounds -->
+      <div class="rounded-3xl bg-[#F7F6F2] border border-[#E6E4DD] p-5 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#4A6B5D]">Relaxing Music &amp; Sounds</span>
+            <p id="music-status" class="text-xs text-[#6C7671] mt-0.5">Tap any track to play soothing background music</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-[#6C7671]">Vol</span>
+            <input id="music-volume" type="range" min="10" max="100" value="55" class="w-20 accent-[#4A6B5D]" aria-label="Music volume" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <button type="button" data-track="meditation" class="track-btn px-3 py-2.5 rounded-2xl text-xs font-medium bg-white border border-[#E6E4DD] text-[#2E3532] hover:bg-[#E3EDE8]/60 transition text-center">
+            🧘 Meditation
+          </button>
+          <button type="button" data-track="melody" class="track-btn px-3 py-2.5 rounded-2xl text-xs font-medium bg-white border border-[#E6E4DD] text-[#2E3532] hover:bg-[#E3EDE8]/60 transition text-center">
+            🎵 Calm Melody
+          </button>
+          <button type="button" data-track="rain" class="track-btn px-3 py-2.5 rounded-2xl text-xs font-medium bg-white border border-[#E6E4DD] text-[#2E3532] hover:bg-[#E3EDE8]/60 transition text-center">
+            🌧️ Soft Rain
+          </button>
+          <button type="button" data-track="pad" class="track-btn px-3 py-2.5 rounded-2xl text-xs font-medium bg-white border border-[#DFDAEC] text-[#5B5275] hover:bg-[#ECE9F4]/60 transition text-center">
+            🎹 Deep Pad ✨
+          </button>
+          <button type="button" data-track="ocean" class="track-btn px-3 py-2.5 rounded-2xl text-xs font-medium bg-white border border-[#DFDAEC] text-[#5B5275] hover:bg-[#ECE9F4]/60 transition text-center">
+            🌊 Ocean ✨
+          </button>
+        </div>
+      </div>
+
+      <!-- Positive Grounding Quotes -->
+      <div class="rounded-3xl bg-[#ECE9F4]/60 border border-[#DFDAEC] p-6">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#5B5275]">Grounding Thought</span>
+          <button id="save-quote-btn" type="button" class="text-xs font-medium text-[#5B5275] hover:underline">
+            ☆ Save
+          </button>
+        </div>
+        <blockquote id="quote-text" class="text-base sm:text-lg font-normal text-[#2E3532] leading-relaxed mb-4">
+          "You don't have to solve everything tonight. Let your mind rest."
+        </blockquote>
+        <div class="flex items-center justify-between">
+          <span id="quote-counter" class="text-xs text-[#6C7671]">1 of 8</span>
+          <button id="next-quote-btn" type="button" class="px-4 py-2 rounded-full bg-white hover:bg-[#F7F6F2] text-[#2E3532] text-xs font-medium border border-[#DFDAEC] transition">
+            Another Thought →
+          </button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-[#F7F6F2] border border-[#E6E4DD] p-4 mt-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-medium text-[#6C7671]">Theme:</span>
+          <button type="button" data-theme-pick="sage" class="theme-dot w-6 h-6 rounded-full bg-[#7FA393] ring-2 ring-offset-2 ring-[#4A6B5D]" aria-label="Sage theme"></button>
+          <button type="button" data-theme-pick="lavender" class="theme-dot w-6 h-6 rounded-full bg-[#8D82A8]" aria-label="Lavender Mist theme (Pro)"></button>
+          <button type="button" data-theme-pick="dusk" class="theme-dot w-6 h-6 rounded-full bg-[#B88B7D]" aria-label="Warm Dusk theme (Pro)"></button>
+        </div>
+        <button id="calm-pro-cta" type="button" class="text-xs font-medium text-[#5B5275] hover:underline">
+          Unlock Sleep Breath, Ocean &amp; Themes →
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between mt-6 pt-4 border-t border-[#E6E4DD]">
+        <button type="button" data-next="vent" class="px-4 py-2 rounded-full text-sm text-[#6C7671] hover:text-[#2E3532] transition">
+          ← Back to Vent
+        </button>
+        <button type="button" data-next="checkin" class="px-4 py-2 rounded-full text-sm font-medium text-[#4A6B5D] hover:underline transition">
+          Return to Check-In
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- StillMind Pro Modal -->
+  <div id="pro-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#2E3532]/35 backdrop-blur-sm">
+    <div class="soft-card w-full max-w-md p-6 sm:p-7 fade-in relative bg-white">
+      <button id="close-pro-btn" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#F7F6F2] text-[#6C7671] hover:text-[#2E3532] flex items-center justify-center text-sm" aria-label="Close">
+        ✕
+      </button>
+
+      <div class="text-center mb-5">
+        <span class="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-[#ECE9F4] text-[#5B5275] mb-2">StillMind Pro</span>
+        <h3 class="text-xl font-semibold text-[#2E3532]">Deeper calm, zero distractions</h3>
+        <p class="text-xs text-[#6C7671] mt-1">Support the app and unlock extra tools for late-night overthinking.</p>
+      </div>
+
+      <div class="rounded-2xl bg-[#F7F6F2] border border-[#E6E4DD] p-4 mb-4 space-y-2.5 text-xs sm:text-sm text-[#2E3532]">
+        <div class="flex items-center gap-2.5"><span class="text-[#4A6B5D]">✓</span><span>4-7-8 Deep Sleep Breathing Pattern</span></div>
+        <div class="flex items-center gap-2.5"><span class="text-[#4A6B5D]">✓</span><span>Ocean Waves Ambient Soundscape</span></div>
+        <div class="flex items-center gap-2.5"><span class="text-[#4A6B5D]">✓</span><span>Lavender Mist &amp; Warm Dusk Themes</span></div>
+        <div class="flex items-center gap-2.5"><span class="text-[#4A6B5D]">✓</span><span>Export Mood Check-In History (CSV)</span></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 mb-4">
+        <div class="rounded-2xl border border-[#DFDAEC] bg-[#ECE9F4]/40 p-3 text-center">
+          <div class="text-xs text-[#6C7671]">Monthly</div>
+          <div class="text-lg font-semibold text-[#2E3532]">₹99<span class="text-xs font-normal text-[#6C7671]">/mo</span></div>
+        </div>
+        <div class="rounded-2xl border-2 border-[#5B5275] bg-[#ECE9F4]/70 p-3 text-center relative">
+          <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#5B5275] text-white">Best Value</span>
+          <div class="text-xs text-[#5B5275]">Yearly</div>
+          <div class="text-lg font-semibold text-[#2E3532]">₹499<span class="text-xs font-normal text-[#6C7671]">/yr</span></div>
+        </div>
+      </div>
+
+      <button id="toggle-pro-demo-btn" type="button" class="w-full py-3 rounded-full bg-[#5B5275] hover:bg-[#4B4362] text-white text-sm font-medium transition mb-2.5">
+        Activate Pro Preview
+      </button>
+      <p class="text-[11px] text-center text-[#9CA39F] leading-relaxed">
+        Preview mode lets you test all Pro tools right now. Connect your Razorpay or Buy Me a Coffee link when publishing.
+      </p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-full bg-[#2E3532] text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
+
+  <script>
+    (function () {
+      const MOODS = [
+        { id: 'overthinking', label: 'Overthinking', emoji: '🌀', message: 'Your mind is working overtime right now. Let’s take some of that noise out of your head.' },
+        { id: 'frustrated', label: 'Frustrated', emoji: '💢', message: 'It’s okay to feel annoyed or angry. Step 2 has a safe space to scribble or cross it out.' },
+        { id: 'anxious', label: 'Anxious', emoji: '🌊', message: 'When everything feels urgent, slowing your breath helps your body feel safe again.' },
+        { id: 'heavy', label: 'Heavy / Sad', emoji: '🌧️', message: 'Be gentle with yourself today. You only need to take one small step at a time.' },
+        { id: 'tired', label: 'Drained', emoji: '🕯️', message: 'You’ve been carrying a lot. Use this space to rest, not to push harder.' },
+        { id: 'calm', label: 'Okay / Calm', emoji: '🌿', message: 'Glad you’re feeling steady. A few quiet breaths can help keep this calm.' }
+      ];
+
+      const QUOTES = [
+        'You do not have to solve everything tonight. Let your mind rest.',
+        'A thought is just a passing cloud, not a command you have to obey.',
+        'Not every problem in your head is happening right now.',
+        'You are allowed to pause, even when things feel unfinished.',
+        'Peace begins the moment you stop arguing with what you cannot control.',
+        'Small, quiet steps still move you forward.',
+        'Be as kind to yourself as you would be to a close friend.',
+        'One deep breath is enough to start again.'
+      ];
+
+      const PATTERNS = {
+        '4-4-6': [
+          { label: 'Breathe In', seconds: 4, scale: 1.38, color: '#7FA393' },
+          { label: 'Hold', seconds: 4, scale: 1.38, color: '#6D9182' },
+          { label: 'Breathe Out', seconds: 6, scale: 1.0, color: '#8D82A8' }
+        ],
+        '4-4-4-4': [
+          { label: 'Breathe In', seconds: 4, scale: 1.38, color: '#7FA393' },
+          { label: 'Hold', seconds: 4, scale: 1.38, color: '#6D9182' },
+          { label: 'Breathe Out', seconds: 4, scale: 1.0, color: '#8D82A8' },
+          { label: 'Rest', seconds: 4, scale: 1.0, color: '#9BA8A1' }
+        ],
+        '4-7-8': [
+          { label: 'Breathe In', seconds: 4, scale: 1.38, color: '#8D82A8' },
+          { label: 'Hold', seconds: 7, scale: 1.38, color: '#5B5275' },
+          { label: 'Breathe Out', seconds: 8, scale: 1.0, color: '#7FA393' }
+        ]
+      };
+
+      const state = {
+        isPro: false,
+        theme: 'sage',
+        oceanOn: false,
+        oceanNode: null,
+        activeTrack: null,
+        musicVol: 0.55,
+        musicMasterGain: null,
+        musicTimer: null,
+        musicNodes: [],
+        activeStep: 'checkin',
+        selectedMood: null,
+        moodHistory: [],
+        ventItems: [],
+        ventMode: 'names',
+        inkColor: '#4A4E4D',
+        strokeSize: 6,
+        breathPattern: '4-4-6',
+        breathRunning: false,
+        breathPhaseIdx: 0,
+        breathSecLeft: 0,
+        breathCycles: 0,
+        breathInterval: null,
+        soundOn: false,
+        audioCtx: null,
+        quoteIdx: 0,
+        savedQuotes: []
+      };
+
+      function loadStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0');
+        }, 2200);
+      }
+
+      const sections = {
+        checkin: document.getElementById('section-checkin'),
+        vent: document.getElementById('section-vent'),
+        calm: document.getElementById('section-calm')
+      };
+
+      function setStep(step) {
+        state.activeStep = step;
+        Object.keys(sections).forEach((k) => {
+          sections[k].classList.toggle('hidden', k !== step);
+        });
+        document.querySelectorAll('.step-pill').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.step === step);
+        });
+        if (step === 'vent' && state.ventMode === 'scribble') {
+          resizeCanvas();
+        }
+      }
+
+      document.querySelectorAll('.step-pill').forEach((btn) => {
+        btn.addEventListener('click', () => setStep(btn.dataset.step));
+      });
+
+      document.querySelectorAll('[data-next]').forEach((btn) => {
+        btn.addEventListener('click', () => setStep(btn.dataset.next));
+      });
+
+      const moodGrid = document.getElementById('mood-grid');
+      const moodFeedbackBox = document.getElementById('mood-feedback-box');
+      const moodFeedbackText = document.getElementById('mood-feedback-text');
+      const moodNoteEl = document.getElementById('mood-note');
+      const moodHistoryWrap = document.getElementById('mood-history-wrap');
+      const moodHistoryList = document.getElementById('mood-history-list');
+
+      function renderMoods() {
+        moodGrid.innerHTML = MOODS.map((m) => {
+          const isSelected = state.selectedMood && state.selectedMood.id === m.id;
+          return `
+            <button type="button" data-mood="${m.id}" class="mood-btn ${isSelected ? 'selected' : ''} flex flex-col items-center justify-center p-4 rounded-2xl border border-[#E6E4DD] bg-[#FCFBF8] text-center">
+              <span class="text-2xl mb-1.5" aria-hidden="true">${m.emoji}</span>
+              <span class="text-xs sm:text-sm font-medium text-[#2E3532]">${m.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        moodGrid.querySelectorAll('[data-mood]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const found = MOODS.find((x) => x.id === btn.dataset.mood);
+            if (!found) return;
+            state.selectedMood = found;
+            moodFeedbackText.textContent = found.message;
+            moodFeedbackBox.classList.remove('hidden');
+            renderMoods();
+          });
+        });
+      }
+
+      function renderMoodHistory() {
+        if (!state.moodHistory.length) {
+          moodHistoryWrap.classList.add('hidden');
+          return;
+        }
+        moodHistoryWrap.classList.remove('hidden');
+        moodHistoryList.innerHTML = state.moodHistory.slice(0, 6).map((entry) => `
+          <div class="flex items-start justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] text-xs">
+            <div>
+              <span class="font-medium text-[#2E3532]">${entry.emoji} ${entry.label}</span>
+              ${entry.note ? `<p class="text-[#6C7671] mt-0.5">${escapeHtml(entry.note)}</p>` : ''}
+            </div>
+            <span class="text-[#9CA39F] whitespace-nowrap">${entry.time}</span>
+          </div>
+        `).join('');
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[c]);
+      }
+
+      document.getElementById('save-mood-btn').addEventListener('click', () => {
+        if (!state.selectedMood) {
+          showToast('Pick a mood first');
+          return;
+        }
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        state.moodHistory.unshift({
+          emoji: state.selectedMood.emoji,
+          label: state.selectedMood.label,
+          note: moodNoteEl.value.trim(),
+          time: timeStr
+        });
+        state.moodHistory = state.moodHistory.slice(0, 12);
+        saveStorage('stillmind_moods', state.moodHistory);
+        moodNoteEl.value = '';
+        renderMoodHistory();
+        showToast('Check-in saved');
+      });
+
+      document.getElementById('clear-history-btn').addEventListener('click', () => {
+        state.moodHistory = [];
+        saveStorage('stillmind_moods', []);
+        renderMoodHistory();
+        showToast('History cleared');
+      });
+
+      const modeNamesBtn = document.getElementById('mode-names-btn');
+      const modeScribbleBtn = document.getElementById('mode-scribble-btn');
+      const ventNamesPanel = document.getElementById('vent-names-panel');
+      const ventScribblePanel = document.getElementById('vent-scribble-panel');
+      const ventForm = document.getElementById('vent-form');
+      const ventInput = document.getElementById('vent-input');
+      const ventList = document.getElementById('vent-list');
+      const releaseAllBtn = document.getElementById('release-all-btn');
+
+      function setVentMode(mode) {
+        state.ventMode = mode;
+        const isNames = mode === 'names';
+        ventNamesPanel.classList.toggle('hidden', !isNames);
+        ventScribblePanel.classList.toggle('hidden', isNames);
+        modeNamesBtn.className = isNames
+          ? 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#2E3532] text-white transition'
+          : 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#F2F0EA] text-[#6C7671] hover:text-[#2E3532] transition';
+        modeScribbleBtn.className = !isNames
+          ? 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#2E3532] text-white transition'
+          : 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#F2F0EA] text-[#6C7671] hover:text-[#2E3532] transition';
+        if (!isNames) {
+          setTimeout(resizeCanvas, 20);
+        }
+      }
+
+      modeNamesBtn.addEventListener('click', () => setVentMode('names'));
+      modeScribbleBtn.addEventListener('click', () => setVentMode('scribble'));
+
+      function renderVentList() {
+        releaseAllBtn.classList.toggle('hidden', state.ventItems.length === 0);
+        if (!state.ventItems.length) {
+          ventList.innerHTML = `
+            <div class="rounded-2xl border border-dashed border-[#E6E4DD] py-8 text-center text-xs text-[#9CA39F]">
+              Nothing here yet. Type a name or worry above to cross it out.
+            </div>
+          `;
+          return;
+        }
+        ventList.innerHTML = state.ventItems.map((item) => `
+          <div data-vent-id="${item.id}" class="vent-item ${item.crossed ? 'crossed' : ''} flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-[#E6E4DD] bg-[#FCFBF8]">
+            <button type="button" data-action="toggle" class="vent-text flex-1 text-left text-sm text-[#2E3532] font-medium focus:outline-none">
+              ${escapeHtml(item.text)}
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" data-action="toggle" class="px-2.5 py-1 rounded-full text-xs ${item.crossed ? 'bg-[#E3EDE8] text-[#4A6B5D]' : 'bg-[#F7ECE6] text-[#8E584B]'} transition">
+                ${item.crossed ? 'Crossed Out' : 'Cross Out'}
+              </button>
+              <button type="button" data-action="dissolve" class="px-2.5 py-1 rounded-full text-xs text-[#6C7671] hover:bg-[#EFECE6] transition" aria-label="Let go">
+                Let Go
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        ventList.querySelectorAll('[data-vent-id]').forEach((row) => {
+          const id = Number(row.dataset.ventId);
+          row.querySelectorAll('[data-action="toggle"]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const target = state.ventItems.find((x) => x.id === id);
+              if (target) {
+                target.crossed = !target.crossed;
+                renderVentList();
+              }
+            });
+          });
+          row.querySelector('[data-action="dissolve"]').addEventListener('click', () => {
+            row.classList.add('dissolving');
+            setTimeout(() => {
+              state.ventItems = state.ventItems.filter((x) => x.id !== id);
+              renderVentList();
+              showToast('Released');
+            }, 400);
+          });
+        });
+      }
+
+      ventForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = ventInput.value.trim();
+        if (!text) return;
+        state.ventItems.unshift({ id: Date.now(), text, crossed: false });
+        ventInput.value = '';
+        renderVentList();
+      });
+
+      releaseAllBtn.addEventListener('click', () => {
+        state.ventItems = [];
+        renderVentList();
+        showToast('All thoughts released');
+      });
+
+      const canvas = document.getElementById('scribble-canvas');
+      const ctx = canvas.getContext('2d');
+      const canvasHint = document.getElementById('canvas-hint');
+      let drawing = false;
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+      }
+
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function startDraw(e) {
+        e.preventDefault();
+        drawing = true;
+        canvasHint.classList.add('hidden');
+        const pt = getCanvasPoint(e);
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y);
+      }
+
+      function moveDraw(e) {
+        if (!drawing) return;
+        e.preventDefault();
+        const pt = getCanvasPoint(e);
+        ctx.strokeStyle = state.inkColor;
+        ctx.lineWidth = state.strokeSize;
+        ctx.lineTo(pt.x, pt.y);
+        ctx.stroke();
+      }
+
+      function endDraw() {
+        if (!drawing) return;
+        drawing = false;
+        ctx.closePath();
+      }
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      window.addEventListener('touchend', endDraw);
+      window.addEventListener('resize', () => {
+        if (state.activeStep === 'vent' && state.ventMode === 'scribble') {
+          resizeCanvas();
+        }
+      });
+
+      document.querySelectorAll('.ink-dot').forEach((dot) => {
+        dot.addEventListener('click', () => {
+          state.inkColor = dot.dataset.color;
+          document.querySelectorAll('.ink-dot').forEach((d) => {
+            d.classList.remove('ring-2', 'ring-offset-2', 'ring-[#4A6B5D]');
+          });
+          dot.classList.add('ring-2', 'ring-offset-2', 'ring-[#4A6B5D]');
+        });
+      });
+
+      document.getElementById('stroke-size').addEventListener('input', (e) => {
+        state.strokeSize = Number(e.target.value);
+      });
+
+      document.getElementById('clear-canvas-btn').addEventListener('click', () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvasHint.classList.remove('hidden');
+        showToast('Canvas wiped clean');
+      });
+
+      const breathOrb = document.getElementById('breath-orb');
+      const breathHalo = document.getElementById('breath-halo');
+      const breathPhaseEl = document.getElementById('breath-phase');
+      const breathTimerEl = document.getElementById('breath-timer');
+      const breathToggleBtn = document.getElementById('breath-toggle-btn');
+      const breathCyclesEl = document.getElementById('breath-cycles');
+      const soundToggleBtn = document.getElementById('sound-toggle-btn');
+
+      function playSoftChime() {
+        if (!state.soundOn) return;
+        try {
+          if (!state.audioCtx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            state.audioCtx = new AudioCtx();
+          }
+          if (state.audioCtx.state === 'suspended') {
+            state.audioCtx.resume();
+          }
+          const osc = state.audioCtx.createOscillator();
+          const gain = state.audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(432, state.audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.001, state.audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.06, state.audioCtx.currentTime + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, state.audioCtx.currentTime + 0.9);
+          osc.connect(gain);
+          gain.connect(state.audioCtx.destination);
+          osc.start();
+          osc.stop(state.audioCtx.currentTime + 0.95);
+        } catch (e) {
+          // Ignore audio errors
+        }
+      }
+
+      function applyBreathPhase() {
+        const phases = PATTERNS[state.breathPattern];
+        const current = phases[state.breathPhaseIdx];
+        breathPhaseEl.textContent = current.label;
+        breathTimerEl.textContent = state.breathSecLeft + 's';
+        breathOrb.style.transform = `scale(${current.scale})`;
+        breathOrb.style.backgroundColor = current.color;
+        breathHalo.style.transform = `scale(${current.scale * 1.12})`;
+      }
+
+      function stopBreathing() {
+        state.breathRunning = false;
+        clearInterval(state.breathInterval);
+        state.breathInterval = null;
+        breathToggleBtn.textContent = 'Start Breathing';
+        breathPhaseEl.textContent = 'Ready';
+        breathTimerEl.textContent = 'Tap Start';
+        breathOrb.style.transform = 'scale(1)';
+        breathOrb.style.backgroundColor = '#7FA393';
+        breathHalo.style.transform = 'scale(1)';
+      }
+
+      function startBreathing() {
+        clearInterval(state.breathInterval);
+        state.breathRunning = true;
+        state.breathPhaseIdx = 0;
+        const phases = PATTERNS[state.breathPattern];
+        state.breathSecLeft = phases[0].seconds;
+        breathToggleBtn.textContent = 'Pause';
+        applyBreathPhase();
+        playSoftChime();
+
+        state.breathInterval = setInterval(() => {
+          state.breathSecLeft -= 1;
+          if (state.breathSecLeft <= 0) {
+            state.breathPhaseIdx += 1;
+            if (state.breathPhaseIdx >= phases.length) {
+              state.breathPhaseIdx = 0;
+              state.breathCycles += 1;
+              breathCyclesEl.textContent = state.breathCycles + (state.breathCycles === 1 ? ' cycle' : ' cycles');
+            }
+            state.breathSecLeft = phases[state.breathPhaseIdx].seconds;
+            playSoftChime();
+          }
+          applyBreathPhase();
+        }, 1000);
+      }
+
+      breathToggleBtn.addEventListener('click', () => {
+        if (state.breathRunning) {
+          stopBreathing();
+        } else {
+          startBreathing();
+        }
+      });
+
+      function selectBreathPattern(pattern) {
+        if (pattern === '4-7-8' && !state.isPro) {
+          openProModal();
+          return;
+        }
+        state.breathPattern = pattern;
+        document.querySelectorAll('.pattern-btn').forEach((b) => {
+          const active = b.dataset.pattern === state.breathPattern;
+          b.className = active
+            ? 'pattern-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#4A6B5D] text-white transition'
+            : 'pattern-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-[#6C7671] border border-[#E6E4DD] transition';
+        });
+        if (state.breathRunning) {
+          startBreathing();
+        }
+      }
+
+      document.querySelectorAll('.pattern-btn').forEach((btn) => {
+        btn.addEventListener('click', () => selectBreathPattern(btn.dataset.pattern));
+      });
+
+      soundToggleBtn.addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        soundToggleBtn.textContent = state.soundOn ? 'Sound: On' : 'Sound: Off';
+        if (state.soundOn) {
+          playSoftChime();
+        }
+      });
+
+      const quoteTextEl = document.getElementById('quote-text');
+      const quoteCounterEl = document.getElementById('quote-counter');
+      const saveQuoteBtn = document.getElementById('save-quote-btn');
+
+      function renderQuote() {
+        const q = QUOTES[state.quoteIdx];
+        quoteTextEl.textContent = `"${q}"`;
+        quoteCounterEl.textContent = `${state.quoteIdx + 1} of ${QUOTES.length}`;
+        const saved = state.savedQuotes.includes(q);
+        saveQuoteBtn.textContent = saved ? '★ Saved' : '☆ Save';
+      }
+
+      document.getElementById('next-quote-btn').addEventListener('click', () => {
+        state.quoteIdx = (state.quoteIdx + 1) % QUOTES.length;
+        renderQuote();
+      });
+
+      saveQuoteBtn.addEventListener('click', () => {
+        const q = QUOTES[state.quoteIdx];
+        if (state.savedQuotes.includes(q)) {
+          state.savedQuotes = state.savedQuotes.filter((x) => x !== q);
+          showToast('Removed from saved');
+        } else {
+          state.savedQuotes.push(q);
+          showToast('Thought saved');
+        }
+        saveStorage('stillmind_quotes', state.savedQuotes);
+        renderQuote();
+      });
+
+      document.getElementById('reset-session-btn').addEventListener('click', () => {
+        stopBreathing();
+        state.selectedMood = null;
+        moodFeedbackBox.classList.add('hidden');
+        moodNoteEl.value = '';
+        state.ventItems = [];
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvasHint.classList.remove('hidden');
+        renderMoods();
+        renderVentList();
+        setStep('checkin');
+        showToast('Started a fresh session');
+      });
+
+      const proModal = document.getElementById('pro-modal');
+      function openProModal() {
+        proModal.classList.remove('hidden');
+        proModal.classList.add('flex');
+      }
+      function closeProModal() {
+        proModal.classList.add('hidden');
+        proModal.classList.remove('flex');
+      }
+      document.getElementById('open-pro-btn').addEventListener('click', openProModal);
+      document.getElementById('calm-pro-cta').addEventListener('click', () => { if (!state.isPro) openProModal(); });
+      document.getElementById('close-pro-btn').addEventListener('click', closeProModal);
+      proModal.addEventListener('click', (e) => { if (e.target === proModal) closeProModal(); });
+
+      function applyTheme(theme) {
+        state.theme = theme;
+        document.body.setAttribute('data-theme', theme);
+        saveStorage('stillmind_theme', theme);
+        document.querySelectorAll('.theme-dot').forEach((dot) => {
+          const active = dot.dataset.themePick === theme;
+          dot.classList.toggle('ring-2', active);
+          dot.classList.toggle('ring-offset-2', active);
+          dot.classList.toggle('ring-[#4A6B5D]', active);
+        });
+      }
+
+      document.querySelectorAll('.theme-dot').forEach((dot) => {
+        dot.addEventListener('click', () => {
+          const picked = dot.dataset.themePick;
+          if (picked !== 'sage' && !state.isPro) { openProModal(); return; }
+          applyTheme(picked);
+        });
+      });
+
+      function updateProUI() {
+        document.getElementById('pro-active-badge').classList.toggle('hidden', !state.isPro);
+        document.getElementById('toggle-pro-demo-btn').textContent = state.isPro ? 'Switch Back to Free' : 'Activate Pro Preview';
+        document.getElementById('calm-pro-cta').textContent = state.isPro ? 'Pro Active • All themes & sounds unlocked' : 'Unlock Sleep Breath, Ocean & Themes →';
+      }
+
+      function toggleOceanSound() {
+        if (!state.oceanOn && !state.isPro) { openProModal(); return; }
+        try {
+          if (state.oceanOn) {
+            if (state.oceanNode) { state.oceanNode.stop(); state.oceanNode.disconnect(); state.oceanNode = null; }
+            state.oceanOn = false;
+          } else {
+            if (!state.audioCtx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              state.audioCtx = new AudioCtx();
+            }
+            if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+            const bufferSize = state.audioCtx.sampleRate * 4;
+            const buffer = state.audioCtx.createBuffer(1, bufferSize, state.audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            let lastOut = 0.0;
+            for (let i = 0; i < bufferSize; i++) {
+              const wave = 0.5 + 0.5 * Math.sin((i / bufferSize) * Math.PI * 2);
+              const white = Math.random() * 2 - 1;
+              data[i] = ((lastOut + (0.015 * white)) / 1.015) * (0.4 + 0.6 * wave) * 2.4;
+              lastOut = data[i];
+            }
+            const noise = state.audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            noise.loop = true;
+            const filter = state.audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 420;
+            const gain = state.audioCtx.createGain();
+            gain.gain.value = 0.1;
+            noise.connect(filter); filter.connect(gain); gain.connect(state.audioCtx.destination);
+            noise.start();
+            state.oceanNode = noise;
+            state.oceanOn = true;
+          }
+        } catch (e) { state.oceanOn = false; }
+        document.getElementById('ocean-toggle-btn').textContent = state.oceanOn ? 'Ocean: On ✨' : 'Ocean: Off ✨';
+      }
+      document.getElementById('ocean-toggle-btn').addEventListener('click', toggleOceanSound);
+
+      function stopMusicTrack() {
+        clearInterval(state.musicTimer);
+        state.musicTimer = null;
+        state.musicNodes.forEach((n) => {
+          try { n.stop(); } catch (e) {}
+          try { n.disconnect(); } catch (e) {}
+        });
+        state.musicNodes = [];
+        state.activeTrack = null;
+        document.querySelectorAll('.track-btn').forEach((b) => {
+          b.classList.remove('bg-[#4A6B5D]', 'text-white', 'border-[#4A6B5D]');
+        });
+        document.getElementById('music-status').textContent = 'Tap any track to play soothing background music';
+      }
+
+      function ensureMusicGain() {
+        if (!state.audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          state.audioCtx = new AudioCtx();
+        }
+        if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+        if (!state.musicMasterGain) {
+          state.musicMasterGain = state.audioCtx.createGain();
+          state.musicMasterGain.gain.value = state.musicVol * 0.25;
+          state.musicMasterGain.connect(state.audioCtx.destination);
+        }
+        state.musicMasterGain.gain.value = state.musicVol * 0.25;
+      }
+
+      function playMusicTrack(track) {
+        if ((track === 'pad' || track === 'ocean') && !state.isPro) {
+          openProModal();
+          return;
+        }
+        if (state.activeTrack === track) {
+          stopMusicTrack();
+          return;
+        }
+        stopMusicTrack();
+        try {
+          ensureMusicGain();
+          state.activeTrack = track;
+          const labels = {
+            meditation: 'Playing: Meditation Music',
+            melody: 'Playing: Calm Melody',
+            rain: 'Playing: Soft Rain',
+            pad: 'Playing: Deep Meditation Pad (Pro)',
+            ocean: 'Playing: Ocean Waves (Pro)'
+          };
+          document.getElementById('music-status').textContent = labels[track];
+          document.querySelectorAll('.track-btn').forEach((b) => {
+            if (b.dataset.track === track) {
+              b.classList.add('bg-[#4A6B5D]', 'text-white', 'border-[#4A6B5D]');
+            }
+          });
+
+          if (track === 'meditation') {
+            const droneFreqs = [136.1, 204.15, 272.2];
+            droneFreqs.forEach((f) => {
+              const osc = state.audioCtx.createOscillator();
+              const g = state.audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(f, state.audioCtx.currentTime);
+              g.gain.value = 0.08;
+              osc.connect(g);
+              g.connect(state.musicMasterGain);
+              osc.start();
+              state.musicNodes.push(osc, g);
+            });
+            const playBowl = () => {
+              const ctxA = state.audioCtx;
+              const osc = ctxA.createOscillator();
+              const g = ctxA.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(432, ctxA.currentTime);
+              g.gain.setValueAtTime(0.001, ctxA.currentTime);
+              g.gain.exponentialRampToValueAtTime(0.22, ctxA.currentTime + 0.4);
+              g.gain.exponentialRampToValueAtTime(0.0001, ctxA.currentTime + 4.2);
+              osc.connect(g);
+              g.connect(state.musicMasterGain);
+              osc.start();
+              osc.stop(ctxA.currentTime + 4.3);
+            };
+            playBowl();
+            state.musicTimer = setInterval(playBowl, 4500);
+          } else if (track === 'melody') {
+            const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+            let step = 0;
+            const playNote = () => {
+              const ctxA = state.audioCtx;
+              const osc = ctxA.createOscillator();
+              const g = ctxA.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(notes[step % notes.length], ctxA.currentTime);
+              step += 2;
+              g.gain.setValueAtTime(0.001, ctxA.currentTime);
+              g.gain.exponentialRampToValueAtTime(0.35, ctxA.currentTime + 0.15);
+              g.gain.exponentialRampToValueAtTime(0.0001, ctxA.currentTime + 2.4);
+              osc.connect(g);
+              g.connect(state.musicMasterGain);
+              osc.start();
+              osc.stop(ctxA.currentTime + 2.5);
+            };
+            playNote();
+            state.musicTimer = setInterval(playNote, 1800);
+          } else if (track === 'pad') {
+            const freqs = [174.61, 220.00, 261.63, 329.63];
+            freqs.forEach((f) => {
+              const osc = state.audioCtx.createOscillator();
+              const g = state.audioCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(f, state.audioCtx.currentTime);
+              g.gain.value = 0.12;
+              osc.connect(g);
+              g.connect(state.musicMasterGain);
+              osc.start();
+              state.musicNodes.push(osc, g);
+            });
+          } else {
+            const secs = track === 'ocean' ? 4 : 2;
+            const bufferSize = state.audioCtx.sampleRate * secs;
+            const buffer = state.audioCtx.createBuffer(1, bufferSize, state.audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            let lastOut = 0.0;
+            for (let i = 0; i < bufferSize; i++) {
+              const white = Math.random() * 2 - 1;
+              const mod = track === 'ocean' ? (0.4 + 0.6 * (0.5 + 0.5 * Math.sin((i / bufferSize) * Math.PI * 2))) : 1.0;
+              data[i] = ((lastOut + 0.02 * white) / 1.02) * mod * 2.5;
+              lastOut = data[i];
+            }
+            const src = state.audioCtx.createBufferSource();
+            src.buffer = buffer;
+            src.loop = true;
+            const filter = state.audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = track === 'ocean' ? 420 : 650;
+            src.connect(filter);
+            filter.connect(state.musicMasterGain);
+            src.start();
+            state.musicNodes.push(src, filter);
+          }
+        } catch (e) {
+          stopMusicTrack();
+        }
+      }
+
+      document.querySelectorAll('.track-btn').forEach((btn) => {
+        btn.addEventListener('click', () => playMusicTrack(btn.dataset.track));
+      });
+
+      document.getElementById('music-volume').addEventListener('input', (e) => {
+        state.musicVol = Number(e.target.value) / 100;
+        if (state.musicMasterGain) {
+          state.musicMasterGain.gain.value = state.musicVol * 0.25;
+        }
+      });
+
+      document.getElementById('export-moods-btn').addEventListener('click', () => {
+        if (!state.isPro) { openProModal(); return; }
+        if (!state.moodHistory.length) { showToast('No check-ins to export'); return; }
+        const rows = [['Time', 'Mood', 'Note']];
+        state.moodHistory.forEach((m) => rows.push([m.time, m.label, (m.note || '').replace(/"/g, '""')]));
+        const csv = rows.map((r) => r.map((c) => `"${c}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'stillmind_moods.csv'; a.click();
+        URL.revokeObjectURL(url);
+        showToast('Mood history exported');
+      });
+
+      document.getElementById('toggle-pro-demo-btn').addEventListener('click', () => {
+        state.isPro = !state.isPro;
+        saveStorage('stillmind_pro', state.isPro);
+        if (!state.isPro) {
+          if (state.theme !== 'sage') applyTheme('sage');
+          if (state.oceanOn) toggleOceanSound();
+          if (state.activeTrack === 'pad' || state.activeTrack === 'ocean') stopMusicTrack();
+        stopMusicTrack();
+          if (state.breathPattern === '4-7-8') selectBreathPattern('4-4-6');
+        }
+        updateProUI();
+        closeProModal();
+        showToast(state.isPro ? 'StillMind Pro unlocked!' : 'Switched to Free mode');
+      });
+
+      state.isPro = loadStorage('stillmind_pro', false);
+      state.theme = loadStorage('stillmind_theme', 'sage');
+      if (!state.isPro && state.theme !== 'sage') state.theme = 'sage';
+      applyTheme(state.theme);
+      updateProUI();
+
+      state.moodHistory = loadStorage('stillmind_moods', []);
+      state.savedQuotes = loadStorage('stillmind_quotes', []);
+      renderMoods();
+      renderMoodHistory();
+      renderVentList();
+      renderQuote();
+    })();
+  </script>
+</body>
+</html>
